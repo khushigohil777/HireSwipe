@@ -1,0 +1,9 @@
+<?php
+require_once dirname(__DIR__) . '/includes/auth.php';
+$user = require_role('seeker'); $pageTitle = 'My profile';
+$stmt = db()->prepare('SELECT u.full_name,u.email,u.mobile_number,sp.* FROM users u JOIN seeker_profiles sp ON sp.user_id=u.id WHERE u.id=?'); $stmt->execute([$user['id']]); $p = $stmt->fetch();
+require dirname(__DIR__) . '/includes/header.php';
+?>
+<div class="page-heading"><div><span class="eyebrow">Profile overview</span><h1><?= e($p['full_name']) ?></h1><p><?= e($p['email']) ?> · <?= e($p['mobile_number']) ?></p></div><a class="btn" href="<?= e(BASE_URL) ?>/onboarding/seeker/step1_about.php">Edit details</a></div>
+<section class="section-card"><h2>Professional details</h2><div class="list-row"><span class="muted">Location</span><strong><?= e($p['location'] ?? 'Not added') ?></strong></div><div class="list-row"><span class="muted">Nationality</span><strong><?= e($p['nationality'] ?? 'Not added') ?></strong></div><div class="list-row"><span class="muted">Qualification</span><strong><?= e($p['qualification'] ?? 'Not added') ?></strong></div><div class="list-row"><span class="muted">Experience</span><strong><?= e($p['experience_years'] ?? 'Not added') ?> years</strong></div><div class="list-row"><span class="muted">Expected monthly salary</span><strong>₹<?= e($p['expected_salary_min'] ?? '—') ?> – ₹<?= e($p['expected_salary_max'] ?? '—') ?></strong></div><div class="list-row"><span class="muted">Photo</span><strong><?= $p['picture_path'] ? 'Uploaded' : 'Not uploaded' ?></strong></div><div class="list-row"><span class="muted">CV</span><strong><?= $p['cv_path'] ? 'Uploaded' : 'Not uploaded' ?></strong></div><p class="muted small">To update your photo or CV, revisit the upload step.</p><a href="<?= e(BASE_URL) ?>/onboarding/seeker/step3_uploads.php">Update photo / CV →</a></section>
+<?php require dirname(__DIR__) . '/includes/footer.php'; ?>

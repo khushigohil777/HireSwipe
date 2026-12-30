@@ -1,0 +1,14 @@
+<?php
+require_once dirname(__DIR__) . '/includes/auth.php';
+$user = require_role('employer'); $pageTitle = 'Employer dashboard';
+$stmt = db()->prepare('SELECT COUNT(*) FROM jobs WHERE employer_user_id=?'); $stmt->execute([$user['id']]); $jobCount = (int)$stmt->fetchColumn();
+$stmt = db()->prepare('SELECT COUNT(*) FROM job_applications a JOIN jobs j ON j.id=a.job_id WHERE j.employer_user_id=?'); $stmt->execute([$user['id']]); $applications = (int)$stmt->fetchColumn();
+$stmt = db()->prepare("SELECT COUNT(*) FROM job_invitations WHERE employer_user_id=? AND status='sent'"); $stmt->execute([$user['id']]); $invites = (int)$stmt->fetchColumn();
+$stmt = db()->prepare('SELECT * FROM jobs WHERE employer_user_id=? ORDER BY created_at DESC LIMIT 5'); $stmt->execute([$user['id']]); $jobs = $stmt->fetchAll();
+require dirname(__DIR__) . '/includes/header.php';
+?>
+<div class="page-heading"><div><span class="eyebrow">Employer workspace</span><h1>Build your next great team.</h1><p>Manage your jobs, discover talent, and keep conversations moving.</p></div><a class="btn" href="<?= e(BASE_URL) ?>/employer/post_job.php">＋ Post a job</a></div>
+<div class="grid-3"><div class="stat-card"><span class="muted small">Your jobs</span><div class="stat"><?= $jobCount ?></div><p>Drafts and published roles</p></div><div class="stat-card"><span class="muted small">Applications</span><div class="stat"><?= $applications ?></div><p>People interested in your roles</p></div><div class="stat-card"><span class="muted small">Pending invitations</span><div class="stat"><?= $invites ?></div><p>Waiting for a response</p></div></div>
+<section class="section-card"><h2>Your recent jobs</h2><?php if (!$jobs): ?><div class="empty-state"><div class="emoji">🧭</div><h3>Your hiring journey starts here</h3><p>Post your first job and start finding candidates who fit.</p><a class="btn" href="<?= e(BASE_URL) ?>/employer/post_job.php">Create a job</a></div><?php else: foreach($jobs as $job): ?><div class="list-row"><div><strong><?= e($job['position_title']) ?></strong><div class="muted small"><?= e($job['location']) ?> · <?= e(str_replace('_',' ',$job['employment_type'])) ?></div></div><span class="badge"><?= e($job['status']) ?></span></div><?php endforeach; endif; ?></section>
+<div class="grid-3" style="margin-top:18px"><div class="stat-card"><h3>Find candidates</h3><p>Search the talent pool and send invitations.</p><a href="<?= e(BASE_URL) ?>/employer/search.php">Explore candidates →</a></div><div class="stat-card"><h3>Applications</h3><p>Review people who applied to your roles.</p><a href="<?= e(BASE_URL) ?>/employer/search.php?tab=applicants">View applicants →</a></div><div class="stat-card"><h3>Interviews</h3><p>Keep track of interview schedules and links.</p><a href="<?= e(BASE_URL) ?>/employer/interviews.php">View interviews →</a></div></div>
+<?php require dirname(__DIR__) . '/includes/footer.php'; ?>

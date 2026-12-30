@@ -1,0 +1,10 @@
+# Local secrets and machine-specific configuration
+/config/local.php
+
+# User-uploaded files and personal data
+/storage/uploads/*
+!/storage/uploads/.htaccess
+
+# Local development files
+.DS_Store
+Thumbs.db
